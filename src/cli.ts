@@ -92,6 +92,8 @@ async function main(): Promise<number> {
   if ([values['in-place'], values.out !== undefined, values.check].filter(Boolean).length > 1) {
     throw new Error('use only one of --in-place, --out and --check.');
   }
+  // An unset shell variable gives an empty value, which would write to the current folder.
+  if (values.out?.trim() === '') throw new Error('--out needs a folder.');
   if (values['gps-only'] && !values.check) throw new Error('--gps-only works only with --check.');
 
   const entries: Entry[] = [];
