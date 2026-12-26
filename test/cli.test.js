@@ -58,6 +58,17 @@ test('goes on after a bad file and exits with 1', () => {
   assert.equal(run('bad.jpg', '--check').status, 1);
 });
 
+test('an empty --out does not touch the original', () => {
+  const before = read('photos/trip/photo.jpg');
+  cpSync(join(folder, 'photos/trip/photo.jpg'), join(folder, 'photo.jpg'));
+  for (const value of ['', ' ']) {
+    const result = run('photo.jpg', `--out=${value}`, '--force');
+    assert.equal(result.status, 2);
+    assert.match(result.stderr, /--out needs a folder/);
+  }
+  assert.ok(read('photo.jpg').equals(before));
+});
+
 test('help, version and bad options', () => {
   assert.match(run('--help').stdout, /Usage/);
   const manifest = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
